@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#8B3A34">
+<title>Alto Padilla · Registro de Campo</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:16px;background:#F5F0EB;color:#1A1A1A}
+
+  /* Header */
+  .header{background:#8B3A34;padding:14px 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+  .header-icon{font-size:26px}
+  .header-title{color:#fff;font-size:18px;font-weight:600}
+  .header-sub{color:rgba(255,255,255,0.75);font-size:12px;margin-top:1px}
+
+  /* Tab bar */
+  .tab-bar{display:flex;background:#fff;border-bottom:1px solid #E0D8D0;position:sticky;top:60px;z-index:99}
+  .tab{flex:1;padding:12px 8px;text-align:center;font-size:14px;font-weight:500;color:#888;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.15s}
+  .tab.active{color:#8B3A34;border-bottom-color:#8B3A34}
+  .tab-badge{background:#8B3A34;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:5px}
+
+  /* Main content */
+  .main{padding:12px;max-width:520px;margin:0 auto}
+
+  /* Cards */
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+  .card-title{font-size:11px;font-weight:600;color:#8B3A34;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+  /* Fields */
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:13px;color:#555;margin-bottom:5px;font-weight:500}
+  input[type=text],input[type=number],select,textarea{width:100%;padding:10px 12px;border:1.5px solid #DDD;border-radius:8px;font-size:15px;background:#FAFAFA;color:#1A1A1A;font-family:inherit;-webkit-appearance:none;appearance:none}
+  input[type=text]:focus,input[type=number]:focus,select[type=number]:focus,select:focus,textarea:focus{outline:none;border-color:#8B3A34;background:#fff}
+  textarea{resize:vertical;min-height:72px;line-height:1.5}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23888' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+
+  /* Color grid */
+  .color-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .color-btn{border:2px solid transparent;border-radius:10px;padding:10px 4px 8px;text-align:center;cursor:pointer;font-size:11px;font-weight:600;transition:all 0.15s;user-select:none}
+  .color-btn:active{transform:scale(0.93)}
+  .color-btn.selected{border-color:#333;transform:scale(1.05);box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+  .color-btn .dot-big{font-size:22px;display:block;margin-bottom:4px}
+  .color-btn .dot-label{font-size:10px;line-height:1.2}
+  .clr-rojo{background:#FAECE7;color:#993C1D}
+  .clr-amarillo{background:#FAEEDA;color:#854F0B}
+  .clr-verde{background:#EAF3DE;color:#3B6D11}
+  .clr-azul{background:#E6F1FB;color:#185FA5}
+  .clr-blanco{background:#F2F2F2;color:#555;border:1.5px solid #DDD}
+
+  /* Sensor boxes */
+  .sensors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .sensor-box{background:#F7F3EF;border-radius:10px;padding:12px}
+  .sensor-label{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px}
+  .sensor-value{font-size:15px;font-weight:600;color:#1A1A1A;line-height:1.3}
+  .sensor-sub{font-size:11px;color:#888;margin-top:2px}
+
+  /* Compass */
+  .compass-wrap{display:flex;flex-direction:column;align-items:center}
+  .compass-deg{font-size:20px;font-weight:700;color:#8B3A34;margin-top:6px}
+  .compass-lbl{font-size:11px;color:#888}
+
+  /* Buttons */
+  .btn-primary{width:100%;padding:14px;background:#8B3A34;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;-webkit-appearance:none}
+  .btn-primary:active{background:#6E2D28}
+  .btn-secondary{width:100%;padding:11px;background:#fff;color:#333;border:1.5px solid #DDD;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:8px;-webkit-appearance:none}
+  .btn-secondary:active{background:#F5F5F5}
+  .btn-export{width:100%;padding:12px;background:#E6F1FB;color:#185FA5;border:1.5px solid #B5D4F4;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:8px;-webkit-appearance:none}
+  .btn-danger{width:100%;padding:11px;background:#fff;color:#A32D2D;border:1.5px solid #F7C1C1;border-radius:10px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;-webkit-appearance:none}
+
+  /* Status messages */
+  .status{font-size:13px;color:#888;text-align:center;padding:5px 0;min-height:24px}
+  .status.ok{color:#3B6D11;font-weight:500}
+  .status.err{color:#A32D2D;font-weight:500}
+
+  /* Photo */
+  .photo-preview{width:100%;border-radius:8px;margin-top:10px;max-height:220px;object-fit:cover;border:1.5px solid #DDD;display:none}
+  #fileInput{display:none}
+
+  /* Records list */
+  .record-item{background:#F7F3EF;border-radius:10px;padding:12px 14px;margin-bottom:8px}
+  .record-header{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .record-code{font-size:16px;font-weight:700}
+  .record-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px}
+  .badge-rojo{background:#FAECE7;color:#993C1D}
+  .badge-amarillo{background:#FAEEDA;color:#854F0B}
+  .badge-verde{background:#EAF3DE;color:#3B6D11}
+  .badge-azul{background:#E6F1FB;color:#185FA5}
+  .badge-blanco{background:#F2F2F2;color:#555}
+  .record-row{font-size:12px;color:#666;margin-top:3px;display:flex;align-items:center;gap:5px}
+  .record-row svg{flex-shrink:0}
+  .photo-thumb{width:52px;height:52px;border-radius:6px;object-fit:cover;margin-left:auto;flex-shrink:0;border:1px solid #DDD}
+
+  /* Empty state */
+  .empty{text-align:center;padding:40px 20px;color:#AAA}
+  .empty-icon{font-size:40px;margin-bottom:10px}
+
+  /* Toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;font-weight:500;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:999;white-space:nowrap}
+  .toast.show{opacity:1}
+
+  /* Hidden */
+  .hidden{display:none}
+
+  /* Section divider */
+  .section-sep{height:1px;background:#F0EAE4;margin:12px 0}
+
+  /* Operator field */
+  .op-bar{background:#FDF5F0;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:13px;color:#8B3A34;border:1px solid #EDD5CC}
+
+  @media(min-width:480px){
+    .color-grid{grid-template-columns:repeat(5,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-icon">🏛️</span>
+  <div>
+    <div class="header-title">Alto Padilla · Campo</div>
+    <div class="header-sub">Registro de estructuras arquitectónicas</div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab active" onclick="showTab('registro')" id="tab-btn-registro">✏️ Registrar</div>
+  <div class="tab" onclick="showTab('registros')" id="tab-btn-registros">📋 Registros <span class="tab-badge" id="count">0</span></div>
+</div>
+
+<div class="main">
+
+  <!-- ══ PESTAÑA REGISTRO ══════════════════════════════════════════════ -->
+  <div id="pane-registro">
+
+    <!-- Operador -->
+    <div class="op-bar">
+      <span>👤</span>
+      <input type="text" id="operador" placeholder="Tu nombre (operador)" style="border:none;background:transparent;font-size:13px;color:#8B3A34;flex:1;padding:0;font-weight:500">
+    </div>
+
+    <!-- Identificación -->
+    <div class="card">
+      <div class="card-title">📌 Identificación</div>
+      <div class="field">
+        <label>Código de muro</label>
+        <input type="text" id="codigo" placeholder="ej. M01, A03, E02" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Color de banderita</label>
+        <div class="color-grid">
+          <div class="color-btn clr-rojo" onclick="selectColor('rojo',this)">
+            <span class="dot-big">🔴</span>
+            <span class="dot-label">Principal<br>≥60 cm</span>
+          </div>
+          <div class="color-btn clr-amarillo" onclick="selectColor('amarillo',this)">
+            <span class="dot-big">🟡</span>
+            <span class="dot-label">Secund.<br>30–60 cm</span>
+          </div>
+          <div class="color-btn clr-verde" onclick="selectColor('verde',this)">
+            <span class="dot-big">🟢</span>
+            <span class="dot-label">Alineac.<br>&lt;30 cm</span>
+          </div>
+          <div class="color-btn clr-azul" onclick="selectColor('azul',this)">
+            <span class="dot-big">🔵</span>
+            <span class="dot-label">Recinto<br>cerrado</span>
+          </div>
+          <div class="color-btn clr-blanco" onclick="selectColor('blanco',this)">
+            <span class="dot-big">⚪</span>
+            <span class="dot-label">Indet.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GPS y brújula -->
+    <div class="card">
+      <div class="card-title">📍 Ubicación y orientación</div>
+      <div class="sensors">
+        <div class="sensor-box">
+          <div class="sensor-label">📡 GPS</div>
+          <div class="sensor-value" id="gps-lat">—</div>
+          <div class="sensor-value" id="gps-lon">—</div>
+          <div class="sensor-sub" id="gps-acc">sin señal</div>
+        </div>
+        <div class="sensor-box compass-wrap">
+          <div class="sensor-label">🧭 Orientación</div>
+          <svg width="70" height="70" viewBox="0 0 70 70" id="compass-svg">
+            <circle cx="35" cy="35" r="31" fill="none" stroke="#DDD" stroke-width="1.5"/>
+            <text x="35" y="10" text-anchor="middle" font-size="9" fill="#AAA" font-family="sans-serif">N</text>
+            <text x="61" y="39" text-anchor="middle" font-size="9" fill="#AAA" font-family="sans-serif">E</text>
+            <text x="35" y="66" text-anchor="middle" font-size="9" fill="#AAA" font-family="sans-serif">S</text>
+            <text x="9" y="39" text-anchor="middle" font-size="9" fill="#AAA" font-family="sans-serif">O</text>
+            <g id="needle-g" transform="rotate(0,35,35)">
+              <polygon points="35,7 31.5,35 35,31 38.5,35" fill="#D85A30"/>
+              <polygon points="35,63 31.5,35 35,39 38.5,35" fill="#CCC"/>
+            </g>
+          </svg>
+          <div class="compass-deg" id="azimut-val">—°</div>
+          <div class="compass-lbl">azimut</div>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="getLocation()">📡 Capturar posición GPS</button>
+      <div class="status" id="gps-status">Tocá para capturar posición</div>
+    </div>
+
+    <!-- Variables de registro -->
+    <div class="card">
+      <div class="card-title">📐 Variables de registro</div>
+      <div class="field">
+        <label>Anchura del muro (cm)</label>
+        <input type="number" id="anchura" placeholder="ej. 75" min="0" max="500">
+      </div>
+      <div class="field">
+        <label>Azimut manual (°) — si la brújula no funciona</label>
+        <input type="number" id="azimut-manual" placeholder="ej. 47" min="0" max="360">
+      </div>
+      <div class="field">
+        <label>Altura conservada</label>
+        <select id="altura">
+          <option value="">— seleccionar —</option>
+          <option>Alta (más de 1 m)</option>
+          <option>Media (0,30 a 1 m)</option>
+          <option>Baja (menos de 0,30 m)</option>
+          <option>Rasante</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Posición topográfica</label>
+        <select id="topo">
+          <option value="">— seleccionar —</option>
+          <option>Sobreelevado</option>
+          <option>A nivel</option>
+          <option>En talud</option>
+          <option>Bajo superficie actual</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Técnica constructiva</label>
+        <select id="tecnica">
+          <option value="">— seleccionar —</option>
+          <option>Pirka simple</option>
+          <option>Doble hilada con relleno</option>
+          <option>Aparejo irregular</option>
+          <option>Aparejo inka</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Estado de conservación</label>
+        <select id="estado">
+          <option value="">— seleccionar —</option>
+          <option>Bueno</option>
+          <option>Regular</option>
+          <option>Malo</option>
+          <option>Derrumbe parcial</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Indicadores de qollqa (marcar si aplican)</label>
+        <div id="qollqa-checks" style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:#333;cursor:pointer">
+            <input type="checkbox" class="qollqa-cb" value="morfologia_estandarizada" style="width:18px;height:18px"> Morfología estandarizada (circ. o rect. regular)
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:#333;cursor:pointer">
+            <input type="checkbox" class="qollqa-cb" value="agrupamiento" style="width:18px;height:18px"> Agrupamiento (3 o más recintos similares)
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:#333;cursor:pointer">
+            <input type="checkbox" class="qollqa-cb" value="posicion_sobreelevada" style="width:18px;height:18px"> Posición sobreelevada respecto al área residencial
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:#333;cursor:pointer">
+            <input type="checkbox" class="qollqa-cb" value="acceso_pequeno" style="width:18px;height:18px"> Acceso pequeño (vano único ≤ 0,80 m)
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:#333;cursor:pointer">
+            <input type="checkbox" class="qollqa-cb" value="sin_fogon" style="width:18px;height:18px"> Sin evidencia de fogón / combustión
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:#333;cursor:pointer">
+            <input type="checkbox" class="qollqa-cb" value="ceramica_almacenamiento" style="width:18px;height:18px"> Cerámica de almacenamiento en superficie
+          </label>
+          <div id="qollqa-alert" style="display:none;background:#FAEEDA;border:1px solid #FAC775;border-radius:8px;padding:8px 10px;font-size:13px;color:#854F0B;margin-top:4px">⚠️ Posible qollqa: se cumplen 4 o más criterios. Documentar con detalle.</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Observaciones libres</label>
+        <textarea id="obs" placeholder="esquinas, vanos, quiebre de alineación, estructuras adyacentes, materiales en superficie..."></textarea>
+      </div>
+    </div>
+
+    <!-- Foto -->
+    <div class="card">
+      <div class="card-title">📷 Fotografía</div>
+      <button class="btn-secondary" onclick="document.getElementById('fileInput').click()">
+        📸 Tomar foto con la cámara
+      </button>
+      <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handlePhoto(this)">
+      <img id="photo-preview" class="photo-preview" alt="Vista previa de la foto del muro">
+      <div class="status" id="photo-status">Sin foto adjunta</div>
+    </div>
+
+    <button class="btn-primary" onclick="saveRecord()">
+      ✅ Guardar registro
+    </button>
+    <div class="status" id="save-status"></div>
+    <div style="height:20px"></div>
+
+  </div><!-- /pane-registro -->
+
+
+  <!-- ══ PESTAÑA REGISTROS ═════════════════════════════════════════════ -->
+  <div id="pane-registros" class="hidden">
+
+    <div class="card">
+      <div class="card-title">🗂️ Registros guardados</div>
+      <div id="records-list">
+        <div class="empty">
+          <div class="empty-icon">📋</div>
+          <div>Aún no hay registros.<br>Empezá a registrar en la pestaña anterior.</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-export" onclick="exportCSV()">
+      ⬇️ Exportar CSV para QGIS
+    </button>
+    <button class="btn-export" onclick="exportJSON()" style="background:#EAF3DE;color:#3B6D11;border-color:#C0DD97">
+      📦 Exportar JSON completo
+    </button>
+    <button class="btn-danger" onclick="clearAll()">
+      🗑️ Borrar todos los registros
+    </button>
+    <div style="height:20px"></div>
+
+  </div><!-- /pane-registros -->
+
+</div><!-- /main -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+var records = [];
+var selectedColor = '';
+var currentLat = null, currentLon = null, currentAzimut = null;
+var photoData = null;
+var compassActive = false;
+
+var colorLabels = {
+  rojo:'Principal (>=60cm)',
+  amarillo:'Secundario (30-60cm)',
+  verde:'Alineacion (<30cm)',
+  azul:'Recinto cerrado',
+  blanco:'Indeterminado'
+};
+
+/* ── Tabs ─────────────────────────────────────────────────── */
+function showTab(tab) {
+  document.getElementById('pane-registro').classList.toggle('hidden', tab !== 'registro');
+  document.getElementById('pane-registros').classList.toggle('hidden', tab !== 'registros');
+  document.getElementById('tab-btn-registro').classList.toggle('active', tab === 'registro');
+  document.getElementById('tab-btn-registros').classList.toggle('active', tab === 'registros');
+  if (tab === 'registros') renderRecords();
+}
+
+/* ── Color de banderita ───────────────────────────────────── */
+function selectColor(color, el) {
+  selectedColor = color;
+  document.querySelectorAll('.color-btn').forEach(function(b){ b.classList.remove('selected'); });
+  el.classList.add('selected');
+}
+
+/* ── GPS ─────────────────────────────────────────────────── */
+function getLocation() {
+  var st = document.getElementById('gps-status');
+  st.textContent = 'Buscando señal GPS...';
+  st.className = 'status';
+  if (!navigator.geolocation) {
+    st.textContent = 'GPS no disponible en este navegador';
+    st.className = 'status err';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      currentLat = pos.coords.latitude;
+      currentLon = pos.coords.longitude;
+      var acc = Math.round(pos.coords.accuracy);
+      document.getElementById('gps-lat').textContent = currentLat.toFixed(6);
+      document.getElementById('gps-lon').textContent = currentLon.toFixed(6);
+      document.getElementById('gps-acc').textContent = 'precision: ±' + acc + ' m';
+      st.textContent = '✓ Posicion capturada (±' + acc + ' m)';
+      st.className = 'status ok';
+    },
+    function(err) {
+      var msg = err.code === 1 ? 'Permiso denegado — activar GPS en configuracion' :
+                err.code === 2 ? 'Posicion no disponible' : 'Tiempo agotado, intentar de nuevo';
+      st.textContent = msg;
+      st.className = 'status err';
+    },
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+  );
+}
+
+/* ── Brújula ─────────────────────────────────────────────── */
+function startCompass() {
+  if (typeof DeviceOrientationEvent !== 'undefined') {
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      // iOS 13+
+      DeviceOrientationEvent.requestPermission()
+        .then(function(r){ if (r === 'granted') listenOrientation(); })
+        .catch(function(){});
+    } else {
+      listenOrientation();
+    }
+  }
+}
+
+function listenOrientation() {
+  compassActive = true;
+  window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+  window.addEventListener('deviceorientation', handleOrientation, true);
+}
+
+function handleOrientation(e) {
+  var deg = null;
+  if (e.webkitCompassHeading !== undefined && e.webkitCompassHeading !== null) {
+    deg = e.webkitCompassHeading;
+  } else if (e.alpha !== null) {
+    deg = (360 - e.alpha) % 360;
+  }
+  if (deg === null) return;
+  deg = Math.round(deg);
+  currentAzimut = deg;
+  document.getElementById('azimut-val').textContent = deg + '°';
+  document.getElementById('needle-g').setAttribute('transform', 'rotate(' + deg + ',35,35)');
+}
+
+/* ── Foto ────────────────────────────────────────────────── */
+function handlePhoto(input) {
+  var file = input.files[0];
+  if (!file) return;
+  // Comprimir antes de guardar
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement('canvas');
+      var maxW = 1200;
+      var scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      photoData = canvas.toDataURL('image/jpeg', 0.75);
+      var prev = document.getElementById('photo-preview');
+      prev.src = photoData;
+      prev.style.display = 'block';
+      document.getElementById('photo-status').textContent = '✓ Foto adjunta';
+      document.getElementById('photo-status').className = 'status ok';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── Checkboxes qollqa ───────────────────────────────────── */
+function updateQollqaAlert() {
+  var checks = document.querySelectorAll('.qollqa-cb:checked');
+  var alert = document.getElementById('qollqa-alert');
+  alert.style.display = checks.length >= 4 ? 'block' : 'none';
+}
+document.querySelectorAll('.qollqa-cb').forEach(function(cb){
+  cb.addEventListener('change', updateQollqaAlert);
+});
+
+/* ── Guardar registro ────────────────────────────────────── */
+function saveRecord() {
+  var codigo = document.getElementById('codigo').value.trim().toUpperCase();
+  if (!codigo) {
+    document.getElementById('save-status').textContent = 'Falta el codigo de muro';
+    document.getElementById('save-status').className = 'status err';
+    return;
+  }
+
+  var qollqaChecked = [];
+  document.querySelectorAll('.qollqa-cb:checked').forEach(function(cb){ qollqaChecked.push(cb.value); });
+
+  var azimutFinal = currentAzimut;
+  var azManual = document.getElementById('azimut-manual').value;
+  if (!azimutFinal && azManual) azimutFinal = parseInt(azManual);
+
+  var rec = {
+    id: Date.now(),
+    operador: document.getElementById('operador').value.trim(),
+    codigo: codigo,
+    color: selectedColor || 'indeterminado',
+    color_label: colorLabels[selectedColor] || 'Indeterminado',
+    lat: currentLat !== null ? currentLat.toFixed(6) : '',
+    lon: currentLon !== null ? currentLon.toFixed(6) : '',
+    azimut: azimutFinal !== null && azimutFinal !== undefined ? azimutFinal : '',
+    anchura_cm: document.getElementById('anchura').value,
+    altura: document.getElementById('altura').value,
+    topo: document.getElementById('topo').value,
+    tecnica: document.getElementById('tecnica').value,
+    estado: document.getElementById('estado').value,
+    qollqa_criterios: qollqaChecked.join(' | '),
+    qollqa_n: qollqaChecked.length,
+    posible_qollqa: qollqaChecked.length >= 4 ? 'SI' : 'no',
+    obs: document.getElementById('obs').value.trim(),
+    foto: photoData ? 'si' : 'no',
+    foto_data: photoData || '',
+    timestamp: new Date().toLocaleString('es-AR'),
+    fecha: new Date().toISOString().slice(0,10),
+    hora: new Date().toLocaleTimeString('es-AR')
+  };
+
+  records.push(rec);
+  document.getElementById('count').textContent = records.length;
+  document.getElementById('save-status').textContent = '✓ Guardado: ' + codigo;
+  document.getElementById('save-status').className = 'status ok';
+  showToast('✓ Registro guardado: ' + codigo);
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('codigo').value = '';
+  document.getElementById('anchura').value = '';
+  document.getElementById('azimut-manual').value = '';
+  document.getElementById('obs').value = '';
+  ['altura','topo','tecnica','estado'].forEach(function(id){
+    document.getElementById(id).selectedIndex = 0;
+  });
+  document.querySelectorAll('.qollqa-cb').forEach(function(cb){ cb.checked = false; });
+  document.getElementById('qollqa-alert').style.display = 'none';
+  selectedColor = '';
+  photoData = null;
+  document.querySelectorAll('.color-btn').forEach(function(b){ b.classList.remove('selected'); });
+  var prev = document.getElementById('photo-preview');
+  prev.style.display = 'none';
+  prev.src = '';
+  document.getElementById('photo-status').textContent = 'Sin foto adjunta';
+  document.getElementById('photo-status').className = 'status';
+  document.getElementById('fileInput').value = '';
+  window.scrollTo(0, 0);
+}
+
+/* ── Render lista de registros ───────────────────────────── */
+function renderRecords() {
+  var list = document.getElementById('records-list');
+  if (records.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div>Aún no hay registros.<br>Empezá a registrar en la pestaña anterior.</div></div>';
+    return;
+  }
+  list.innerHTML = records.map(function(r) {
+    var badgeClass = 'badge-' + (r.color || 'blanco');
+    var thumb = r.foto_data ? '<img src="' + r.foto_data + '" class="photo-thumb" alt="foto">' : '';
+    var gpsStr = r.lat ? r.lat + ', ' + r.lon : 'Sin GPS';
+    var azStr = r.azimut !== '' ? ' · ' + r.azimut + '°' : '';
+    var qStr = r.qollqa_n > 0 ? '<div class="record-row">🏛️ Qollqa: ' + r.qollqa_n + ' criterios' + (r.posible_qollqa==='SI' ? ' ⚠️ POSIBLE' : '') + '</div>' : '';
+    return '<div class="record-item">' +
+      '<div class="record-header">' +
+        '<div class="record-code">' + r.codigo + '</div>' +
+        '<span class="record-badge ' + badgeClass + '">' + (r.color_label || r.color) + '</span>' +
+        thumb +
+      '</div>' +
+      '<div class="record-row">📡 ' + gpsStr + azStr + '</div>' +
+      (r.anchura_cm ? '<div class="record-row">📐 ' + r.anchura_cm + ' cm' + (r.altura ? ' · ' + r.altura : '') + '</div>' : '') +
+      (r.estado ? '<div class="record-row">🔍 ' + r.estado + '</div>' : '') +
+      qStr +
+      (r.operador ? '<div class="record-row">👤 ' + r.operador + '</div>' : '') +
+      '<div class="record-row" style="color:#AAA">' + r.timestamp + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ── Exportar CSV ────────────────────────────────────────── */
+function exportCSV() {
+  if (records.length === 0) { showToast('No hay registros para exportar'); return; }
+  var cols = ['codigo','operador','color','color_label','lat','lon','azimut','anchura_cm','altura','topo','tecnica','estado','qollqa_criterios','qollqa_n','posible_qollqa','obs','foto','fecha','hora','timestamp'];
+  var header = cols.join(',');
+  var rows = records.map(function(r){
+    return cols.map(function(c){
+      return '"' + (r[c] !== undefined && r[c] !== null ? String(r[c]).replace(/"/g,'""') : '') + '"';
+    }).join(',');
+  });
+  var csv = '\uFEFF' + [header].concat(rows).join('\n'); // BOM para Excel
+  downloadFile(csv, 'alto_padilla_' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv;charset=utf-8');
+  showToast('✓ CSV exportado');
+}
+
+/* ── Exportar JSON (incluye fotos) ──────────────────────── */
+function exportJSON() {
+  if (records.length === 0) { showToast('No hay registros para exportar'); return; }
+  var json = JSON.stringify(records, null, 2);
+  downloadFile(json, 'alto_padilla_' + new Date().toISOString().slice(0,10) + '.json', 'application/json');
+  showToast('✓ JSON exportado');
+}
+
+function downloadFile(content, filename, type) {
+  var blob = new Blob([content], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+}
+
+/* ── Borrar todo ─────────────────────────────────────────── */
+function clearAll() {
+  if (!confirm('Borrar TODOS los registros? Esta accion no se puede deshacer.\n\nAsegurate de haber exportado el CSV primero.')) return;
+  records = [];
+  document.getElementById('count').textContent = '0';
+  renderRecords();
+  showToast('Registros borrados');
+}
+
+/* ── Toast ───────────────────────────────────────────────── */
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+
+/* ── Init ────────────────────────────────────────────────── */
+startCompass();
+getLocation();
+</script>
+</body>
+</html>
